@@ -5,10 +5,6 @@ export const supabase = createClient(
   import.meta.env.VITE_SUPABASE_KEY
 )
 
-// Supabase Auth needs an email, so a username becomes username@kelfinance.app.
-// No email is ever sent to this address.
-export const emailFor = (username) => `${username}@kelfinance.app`
-
 export async function run(query) {
   const { data, error } = await query
   if (error) {

@@ -11,11 +11,11 @@ React + Vite app backed by Supabase (Auth and Postgres with row level security).
 `.env` already holds the URL and publishable key of your Supabase project `kelfinance-tracker`.
 The publishable key is safe in browser code because row level security limits every user to their own rows.
 
-## One setting to change in Supabase
+## Email confirmation in Supabase
 
-Usernames are stored as `username@kelfinance.app`, so no real email exists to confirm.
-In the Supabase dashboard open Authentication, Sign In / Providers, Email and turn **Confirm email** off.
-Until you do, sign-up shows a message explaining this.
+Users create accounts with their real email address and choose a separate username.
+In the Supabase dashboard, open Authentication, Sign In / Providers, Email.
+Enable **Confirm email** if you want users to verify their address before logging in.
 
 ## Using a different project
 

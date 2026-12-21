@@ -1,13 +1,13 @@
 import { useState } from 'react'
-import { supabase, emailFor } from './supabase'
+import { supabase } from './supabase'
 
 const CONFIRM_HELP =
-  'Your account was created, but this Supabase project still requires email confirmation. ' +
-  'In the Supabase dashboard open Authentication, Sign In / Providers, Email, turn off "Confirm email", then log in.'
+  'Account created. Check your email for a confirmation link, then log in.'
 
 export default function Auth() {
   const [mode, setMode] = useState('signup')
   const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
   const [pw, setPw] = useState('')
   const [pw2, setPw2] = useState('')
   const [err, setErr] = useState('')
@@ -17,9 +17,13 @@ export default function Auth() {
     e.preventDefault()
     setErr('')
     const u = name.trim().toLowerCase()
-    if (u.length < 3) return setErr('Username needs at least 3 characters.')
-    if (!/^[a-z0-9][a-z0-9_.-]*$/.test(u))
-      return setErr('Start with a letter or number, then use letters, numbers, dots, dashes or underscores.')
+    const emailValue = email.trim().toLowerCase()
+    if (mode === 'signup') {
+      if (u.length < 3) return setErr('Username needs at least 3 characters.')
+      if (!/^[a-z0-9][a-z0-9_.-]*$/.test(u))
+        return setErr('Start with a letter or number, then use letters, numbers, dots, dashes or underscores.')
+    }
+    if (!/^\S+@\S+\.\S+$/.test(emailValue)) return setErr('Enter a valid email address.')
     if (mode === 'signup') {
       if (pw.length < 6) return setErr('Password needs at least 6 characters.')
       if (pw !== pw2) return setErr('The two passwords do not match.')
@@ -28,7 +32,7 @@ export default function Auth() {
     try {
       if (mode === 'signup') {
         const { data, error } = await supabase.auth.signUp({
-          email: emailFor(u),
+          email: emailValue,
           password: pw,
           options: { data: { username: u } },
         })
@@ -37,7 +41,7 @@ export default function Auth() {
           else setErr(error.message)
         } else if (!data.session) setErr(CONFIRM_HELP)
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email: emailFor(u), password: pw })
+        const { error } = await supabase.auth.signInWithPassword({ email: emailValue, password: pw })
         if (error) {
           if (/not confirmed/i.test(error.message)) setErr(CONFIRM_HELP)
           else if (/invalid/i.test(error.message)) setErr('Username or password is wrong.')
@@ -66,9 +70,15 @@ export default function Auth() {
             Log in
           </button>
         </div>
+        {mode === 'signup' && (
+          <div className="field">
+            <label htmlFor="u">Username</label>
+            <input id="u" autoComplete="username" value={name} onChange={(e) => setName(e.target.value)} />
+          </div>
+        )}
         <div className="field">
-          <label htmlFor="u">Username</label>
-          <input id="u" autoComplete="username" value={name} onChange={(e) => setName(e.target.value)} />
+          <label htmlFor="email">Email</label>
+          <input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         </div>
         <div className="field">
           <label htmlFor="p">Password</label>
