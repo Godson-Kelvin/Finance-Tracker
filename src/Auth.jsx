@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { supabase } from './supabase'
 
 const CONFIRM_HELP =
-  'Account created. Check your email for a confirmation link, then log in.'
+  'Account created. Log in with your email and password.'
 
 export default function Auth() {
   const [mode, setMode] = useState('signup')
@@ -37,7 +37,8 @@ export default function Auth() {
           options: { data: { username: u } },
         })
         if (error) {
-          if (/registered|exists/i.test(error.message)) setErr('That username is taken. Pick another or log in.')
+          if (/registered|exists/i.test(error.message)) setErr('That account already exists. Log in instead.')
+          else if (/rate limit|over_email_send/i.test(error.message)) setErr('Account creation is temporarily limited. Please wait a few minutes and try again.')
           else setErr(error.message)
         } else if (!data.session) setErr(CONFIRM_HELP)
       } else {
